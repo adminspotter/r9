@@ -94,7 +94,6 @@ void keyboard::keyboard_callback(ui::active *a,
 keyboard::keyboard(const std::string& unused)
     : control(unused)
 {
-    this->comm = NULL;
     this->set_defaults();
     std::clog << format(
         translate("Initialized {1,devicename}")
@@ -124,23 +123,25 @@ void keyboard::set_defaults(void)
 void keyboard::setup(ui::active *comp, Comm **comm)
 {
     this->comm = comm;
-    comp->add_callback(ui::callback::key_down,
-                       keyboard::keyboard_callback,
-                       this);
-    comp->add_callback(ui::callback::key_up,
-                       keyboard::keyboard_callback,
-                       this);
+    this->active = comp;
+    this->active->add_callback(ui::callback::key_down,
+                               keyboard::keyboard_callback,
+                               this);
+    this->active->add_callback(ui::callback::key_up,
+                               keyboard::keyboard_callback,
+                               this);
 }
 
-void keyboard::cleanup(ui::active *comp, Comm **comm)
+void keyboard::cleanup(void)
 {
+    this->active->remove_callback(ui::callback::key_down,
+                                  keyboard::keyboard_callback,
+                                  this);
+    this->active->remove_callback(ui::callback::key_up,
+                                  keyboard::keyboard_callback,
+                                  this);
     this->comm = NULL;
-    comp->remove_callback(ui::callback::key_down,
-                          keyboard::keyboard_callback,
-                          this);
-    comp->remove_callback(ui::callback::key_up,
-                          keyboard::keyboard_callback,
-                          this);
+    this->active = NULL;
 }
 
 /* We only ever want a single keyboard driver, since it is handled via

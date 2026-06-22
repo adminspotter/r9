@@ -38,7 +38,6 @@ class spacemouse : public control
 {
   private:
     int fd;
-    Comm **comm;
     pthread_t worker;
 
   public:
@@ -56,7 +55,7 @@ class spacemouse : public control
     virtual ~spacemouse();
 
     virtual void setup(ui::active *, Comm **) override;
-    virtual void cleanup(ui::active *, Comm **) override;
+    virtual void cleanup(void) override;
 };
 
 #endif /* __INC_R9CLIENT_SPACEMOUSE_H__ */

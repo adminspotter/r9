@@ -58,6 +58,18 @@ static std::string glob_error_to_string(int err)
     return translate("Error message", "Unknown error");
 }
 
+control::control(const std::string& device)
+{
+    this->active = NULL;
+    this->comm = NULL;
+}
+
+control::~control()
+{
+    if (this->active != NULL && this->comm != NULL)
+        this->cleanup();
+}
+
 control_factory::lib_iter_t control_factory::find_lib_entry(
     const std::string& name
 )
@@ -180,7 +192,7 @@ void *control_factory::device_worker(void *args)
         {
             if ((iter = dev_map.find(str)) != dev_map.end())
             {
-                iter->second->cleanup(active, comm);
+                iter->second->cleanup();
                 delete iter->second;
                 dev_map.erase(iter);
                 std::clog << format(
@@ -205,9 +217,7 @@ control_factory::~control_factory()
 {
     char *errstr;
 
-    for (auto& dev_ref : this->device_map)
-        delete dev_ref.second;
-    this->device_map.clear();
+    this->stop();
 
     for (auto& lib_ref : this->lib_map)
     {
@@ -289,7 +299,7 @@ void control_factory::start(ui::active *a, Comm **c)
 #endif /* HAVE_INOTIFY */
 }
 
-void control_factory::stop(ui::active *a, Comm **c)
+void control_factory::stop(void)
 {
 #ifdef HAVE_INOTIFY
     std::clog << translate("Stopping inotify") << std::endl;
@@ -298,7 +308,7 @@ void control_factory::stop(ui::active *a, Comm **c)
 
     for (auto& dev : this->device_map)
     {
-        dev.second->cleanup(a, c);
+        dev.second->cleanup();
         delete dev.second;
     }
     this->device_map.clear();

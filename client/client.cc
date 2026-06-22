@@ -187,7 +187,7 @@ void cleanup_controllers(void)
 {
     if (control != NULL)
     {
-        control->stop(ctx, &primary_comm);
+        control->stop();
         delete control;
         control = NULL;
     }

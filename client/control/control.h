@@ -48,12 +48,16 @@
 
 class control
 {
+  protected:
+    ui::active *active;
+    Comm **comm;
+
   public:
-    explicit control(const std::string&) {};
-    virtual ~control() {};
+    explicit control(const std::string&);
+    virtual ~control();
 
     virtual void setup(ui::active *, Comm **) {};
-    virtual void cleanup(ui::active *, Comm **) {};
+    virtual void cleanup(void) {};
 };
 
 #ifdef HAVE_INOTIFY
@@ -93,7 +97,7 @@ class control_factory
     const std::vector<std::string> devices(void);
 
     void start(ui::active *, Comm **);
-    void stop(ui::active *, Comm **);
+    void stop(void);
 
     void new_device(const char *, ui::active *, Comm **);
     control *create(const std::string&, const char *);
