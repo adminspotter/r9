@@ -122,8 +122,7 @@ void keyboard::set_defaults(void)
 
 void keyboard::setup(ui::active *comp, Comm **comm)
 {
-    this->comm = comm;
-    this->active = comp;
+    this->control::setup(comp, comm);
     this->active->add_callback(ui::callback::key_down,
                                keyboard::keyboard_callback,
                                this);
@@ -140,8 +139,7 @@ void keyboard::cleanup(void)
     this->active->remove_callback(ui::callback::key_up,
                                   keyboard::keyboard_callback,
                                   this);
-    this->comm = NULL;
-    this->active = NULL;
+    this->control::cleanup();
 }
 
 /* We only ever want a single keyboard driver, since it is handled via

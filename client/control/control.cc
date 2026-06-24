@@ -70,6 +70,18 @@ control::~control()
         this->cleanup();
 }
 
+void control::setup(ui::active *active, Comm **comm)
+{
+    this->active = active;
+    this->comm = comm;
+}
+
+void control::cleanup(void)
+{
+    this->active = NULL;
+    this->comm = NULL;
+}
+
 control_factory::lib_iter_t control_factory::find_lib_entry(
     const std::string& name
 )

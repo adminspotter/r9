@@ -53,9 +53,6 @@ class spacemouse : public control
   public:
     explicit spacemouse(const std::string&);
     virtual ~spacemouse();
-
-    virtual void setup(ui::active *, Comm **) override;
-    virtual void cleanup(void) override;
 };
 
 #endif /* __INC_R9CLIENT_SPACEMOUSE_H__ */

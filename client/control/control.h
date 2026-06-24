@@ -56,8 +56,8 @@ class control
     explicit control(const std::string&);
     virtual ~control();
 
-    virtual void setup(ui::active *, Comm **) {};
-    virtual void cleanup(void) {};
+    virtual void setup(ui::active *, Comm **);
+    virtual void cleanup(void);
 };
 
 #ifdef HAVE_INOTIFY

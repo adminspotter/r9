@@ -77,9 +77,6 @@ class joystick : public control
     virtual ~joystick();
 
     void set_defaults(void);
-
-    virtual void setup(ui::active *, Comm **) override;
-    virtual void cleanup(void) override;
 };
 
 #endif /* __INC_R9CLIENT_JOYSTICK_H__ */

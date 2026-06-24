@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: r9 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/adminspotter/r9/issues\n"
-"POT-Creation-Date: 2026-11-24 07:57-0800\n"
+"POT-Creation-Date: 2026-11-24 07:59-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -157,79 +157,79 @@ msgctxt "Error message"
 msgid "Unknown error"
 msgstr ""
 
-#: client/control/control.cc:90
+#: client/control/control.cc:102
 msgid "Error opening library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:100
+#: client/control/control.cc:112
 msgid "Error finding can_use symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:110
+#: client/control/control.cc:122
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:136
+#: client/control/control.cc:148
 msgid "Error starting device notify thread: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:157
+#: client/control/control.cc:169
 msgid "Error cancelling device notify thread: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:167
+#: client/control/control.cc:179
 msgid "Error joining device notify thread: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:199
+#: client/control/control.cc:211
 msgid "Removed device {1,name}"
 msgstr ""
 
-#: client/control/control.cc:206
+#: client/control/control.cc:218
 msgid "notify watcher terminated"
 msgstr ""
 
-#: client/control/control.cc:229
+#: client/control/control.cc:241
 msgid "Error closing library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:246
+#: client/control/control.cc:258
 msgid "Error finding control modules: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:287
+#: client/control/control.cc:299
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:297
+#: client/control/control.cc:309
 msgid "Starting inotify"
 msgstr ""
 
-#: client/control/control.cc:305
+#: client/control/control.cc:317
 msgid "Stopping inotify"
 msgstr ""
 
-#: client/control/control.cc:369
+#: client/control/control.cc:381
 msgid "Error creating notify watch descriptor: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:388
+#: client/control/control.cc:400
 msgid "Error removing notify watch descriptor: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:406
+#: client/control/control.cc:418
 msgid "Error creating notify file descriptor: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:422
+#: client/control/control.cc:434
 msgid "Error closing notify file descriptor: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:447
+#: client/control/control.cc:459
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:455
+#: client/control/control.cc:467
 msgid "notify connection closed"
 msgstr ""
 
