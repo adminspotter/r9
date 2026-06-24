@@ -132,105 +132,81 @@ msgstr ""
 msgid "Error creating config directory {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/control.cc:53
+#: client/control/control.cc:51
 msgctxt "Error message"
 msgid "Out of memory"
 msgstr ""
 
-#: client/control/control.cc:54
+#: client/control/control.cc:52
 msgctxt "Error message"
 msgid "Read error"
 msgstr ""
 
-#: client/control/control.cc:55
+#: client/control/control.cc:53
 msgctxt "Error message"
 msgid "No match found"
 msgstr ""
 
-#: client/control/control.cc:56
+#: client/control/control.cc:54
 msgctxt "Error message"
 msgid "Function not implemented"
 msgstr ""
 
-#: client/control/control.cc:58
+#: client/control/control.cc:56
 msgctxt "Error message"
 msgid "Unknown error"
 msgstr ""
 
-#: client/control/control.cc:102
+#: client/control/control.cc:100
 msgid "Error opening library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:112
+#: client/control/control.cc:110
 msgid "Error finding can_use symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:122
+#: client/control/control.cc:120
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:148
-msgid "Error starting device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:169
-msgid "Error cancelling device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:179
-msgid "Error joining device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:211
-msgid "Removed device {1,name}"
-msgstr ""
-
-#: client/control/control.cc:218
-msgid "notify watcher terminated"
-msgstr ""
-
-#: client/control/control.cc:241
-msgid "Error closing library {1,name}: {2,errmsg}"
-msgstr ""
-
-#: client/control/control.cc:258
-msgid "Error finding control modules: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:299
-msgid "Error finding devices: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:309
+#: client/control/control.cc:138
 msgid "Starting inotify"
 msgstr ""
 
-#: client/control/control.cc:317
+#: client/control/control.cc:153
+msgid "Removed device {1,name}"
+msgstr ""
+
+#: client/control/control.cc:169
+msgid "Error starting inotify: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/control.cc:183
 msgid "Stopping inotify"
 msgstr ""
 
-#: client/control/control.cc:381
-msgid "Error creating notify watch descriptor: {1,errmsg} ({2,errno})"
+#: client/control/control.cc:190
+msgid "Error stopping inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:400
-msgid "Error removing notify watch descriptor: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:418
-msgid "Error creating notify file descriptor: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:434
-msgid "Error closing notify file descriptor: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:459
+#: client/control/control.cc:221
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:467
-msgid "notify connection closed"
+#: client/control/control.cc:242
+msgid "notify watcher terminated"
+msgstr ""
+
+#: client/control/control.cc:269
+msgid "Error closing library {1,name}: {2,errmsg}"
+msgstr ""
+
+#: client/control/control.cc:286
+msgid "Error finding control modules: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/control.cc:327
+msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
 #: client/control/joystick.cc:165
