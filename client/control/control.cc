@@ -284,7 +284,7 @@ const std::vector<std::string> control_factory::devices(void)
     return device_list;
 }
 
-void control_factory::start(ui::active *a, Comm **c)
+void control_factory::start(ui::active *active, Comm **comm)
 {
     control *control_obj;
     int ret;
@@ -302,12 +302,12 @@ void control_factory::start(ui::active *a, Comm **c)
     }
 
     for (int i = 0; i < device_glob.gl_pathc; ++i)
-        this->new_device(device_glob.gl_pathv[i], a, c);
+        this->new_device(device_glob.gl_pathv[i], active, comm);
     globfree(&device_glob);
 
 #ifdef HAVE_INOTIFY
     std::clog << translate("Starting inotify") << std::endl;
-    this->startup_inotify(a, c);
+    this->startup_inotify(active, comm);
 #endif /* HAVE_INOTIFY */
 }
 
@@ -326,7 +326,9 @@ void control_factory::stop(void)
     this->device_map.clear();
 }
 
-void control_factory::new_device(const char *dev, ui::active *a, Comm **c)
+void control_factory::new_device(const char *dev,
+                                 ui::active *active,
+                                 Comm **comm)
 {
     if (this->device_map.find(dev) != this->device_map.end())
         return;
@@ -336,7 +338,7 @@ void control_factory::new_device(const char *dev, ui::active *a, Comm **c)
         control *control_obj = this->create(type, dev);
         if (control_obj != NULL)
         {
-            control_obj->setup(a, c);
+            control_obj->setup(active, comm);
             this->device_map[dev] = control_obj;
             break;
         }
