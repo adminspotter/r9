@@ -43,7 +43,7 @@
 #include "log_display.h"
 #include "l10n.h"
 
-#include "control/control.h"
+#include "control/factory.h"
 
 #include <cuddly-gl/ui.h>
 #include <cuddly-gl/connect_glfw.h>

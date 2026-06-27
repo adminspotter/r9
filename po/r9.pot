@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: r9 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/adminspotter/r9/issues\n"
-"POT-Creation-Date: 2026-11-24 07:59-0800\n"
+"POT-Creation-Date: 2026-11-24 08:00-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -132,80 +132,80 @@ msgstr ""
 msgid "Error creating config directory {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/control.cc:51
+#: client/control/factory.cc:52
 msgctxt "Error message"
 msgid "Out of memory"
 msgstr ""
 
-#: client/control/control.cc:52
+#: client/control/factory.cc:53
 msgctxt "Error message"
 msgid "Read error"
 msgstr ""
 
-#: client/control/control.cc:53
+#: client/control/factory.cc:54
 msgctxt "Error message"
 msgid "No match found"
 msgstr ""
 
-#: client/control/control.cc:54
+#: client/control/factory.cc:55
 msgctxt "Error message"
 msgid "Function not implemented"
 msgstr ""
 
-#: client/control/control.cc:56
+#: client/control/factory.cc:57
 msgctxt "Error message"
 msgid "Unknown error"
 msgstr ""
 
-#: client/control/control.cc:100
+#: client/control/factory.cc:77
 msgid "Error opening library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:110
+#: client/control/factory.cc:87
 msgid "Error finding can_use symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:120
+#: client/control/factory.cc:97
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:138
+#: client/control/factory.cc:115
 msgid "Starting inotify"
 msgstr ""
 
-#: client/control/control.cc:153
+#: client/control/factory.cc:130
 msgid "Removed device {1,name}"
 msgstr ""
 
-#: client/control/control.cc:169
+#: client/control/factory.cc:146
 msgid "Error starting inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:183
+#: client/control/factory.cc:160
 msgid "Stopping inotify"
 msgstr ""
 
-#: client/control/control.cc:190
+#: client/control/factory.cc:168
 msgid "Error stopping inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:221
+#: client/control/factory.cc:199
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:242
+#: client/control/factory.cc:220
 msgid "notify watcher terminated"
 msgstr ""
 
-#: client/control/control.cc:269
+#: client/control/factory.cc:248
 msgid "Error closing library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:286
+#: client/control/factory.cc:265
 msgid "Error finding control modules: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:327
+#: client/control/factory.cc:306
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
