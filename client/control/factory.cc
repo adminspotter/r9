@@ -34,6 +34,7 @@
 #ifdef HAVE_INOTIFY
 #include <unistd.h>
 #include <sys/inotify.h>
+#include <sys/select.h>
 #endif /* HAVE_INOTIFY */
 
 #include <iostream>
@@ -134,7 +135,7 @@ void control_factory::startup_inotify(ui::active *active, Comm **comm)
     this->watch_mask = IN_MOVED_TO | IN_DELETE;
 
     this->exit_flag = false;
-    if ((this->notify_fd = inotify_init()) < 0
+    if ((this->notify_fd = inotify_init1(IN_NONBLOCK)) < 0
         || (this->notify_watch = inotify_add_watch(
                 this->notify_fd, this->watch_path.c_str(), watch_mask
             )) < 0)
@@ -159,7 +160,6 @@ void control_factory::shutdown_inotify(void)
     {
         std::clog << translate("Stopping inotify") << std::endl;
         this->exit_flag = true;
-        shutdown(this->notify_fd, SHUT_RDWR);
         if (inotify_rm_watch(this->notify_fd, this->notify_watch) != 0)
         {
             char err[128];
@@ -169,6 +169,14 @@ void control_factory::shutdown_inotify(void)
             ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
         }
         this->device_thread.join();
+        if (close(this->notify_fd) < 0)
+        {
+            char err[128];
+
+            std::cout << format(
+                translate("Error closing inotify: {1,errmsg} ({2,errno})")
+            ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
+        }
         this->listener_started = false;
         this->notify_watch = this->notify_fd = 0;
         this->watches.clear();
@@ -181,16 +189,25 @@ void control_factory::device_worker(control_factory *factory,
 {
     unsigned char read_buf[sizeof(struct inotify_event) + NAME_MAX + 1];
     struct inotify_event *event = (struct inotify_event *)read_buf;
-    int len;
+    fd_set read_set;
+    int len, max_fd;
+    struct timeval select_timeout = {0, 500000};
+
+    FD_ZERO(&read_set);
+    FD_SET(factory->notify_fd, &read_set);
+    max_fd = factory->notify_fd + 1;
 
     for (;;)
     {
         memset(read_buf, 0, sizeof(read_buf));
-        if ((len = read(factory->notify_fd, &read_buf, sizeof(read_buf))) <= 0)
+        if ((len = select(max_fd, &read_set, NULL, NULL, &select_timeout)) < 1
+            || (len = read(factory->notify_fd,
+                           &read_buf,
+                           sizeof(read_buf))) < 1)
         {
             if (factory->exit_flag)
                 break;
-            else
+            else if (len < 0)
             {
                 char err[128];
 
@@ -199,9 +216,8 @@ void control_factory::device_worker(control_factory *factory,
                         "Error reading notification: {1,errmsg} ({2,errno})"
                     )
                 ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
-
-                continue;
             }
+            continue;
         }
 
         while (len >= sizeof(struct inotify_event) + event->len)

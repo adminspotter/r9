@@ -132,56 +132,56 @@ msgstr ""
 msgid "Error creating config directory {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/factory.cc:52
+#: client/control/factory.cc:53
 msgctxt "Error message"
 msgid "Out of memory"
 msgstr ""
 
-#: client/control/factory.cc:53
+#: client/control/factory.cc:54
 msgctxt "Error message"
 msgid "Read error"
 msgstr ""
 
-#: client/control/factory.cc:54
+#: client/control/factory.cc:55
 msgctxt "Error message"
 msgid "No match found"
 msgstr ""
 
-#: client/control/factory.cc:55
+#: client/control/factory.cc:56
 msgctxt "Error message"
 msgid "Function not implemented"
 msgstr ""
 
-#: client/control/factory.cc:57
+#: client/control/factory.cc:58
 msgctxt "Error message"
 msgid "Unknown error"
 msgstr ""
 
-#: client/control/factory.cc:77
+#: client/control/factory.cc:78
 msgid "Error opening library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:87
+#: client/control/factory.cc:88
 msgid "Error finding can_use symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:97
+#: client/control/factory.cc:98
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:115
+#: client/control/factory.cc:116
 msgid "Starting inotify"
 msgstr ""
 
-#: client/control/factory.cc:130
+#: client/control/factory.cc:131
 msgid "Removed device {1,name}"
 msgstr ""
 
-#: client/control/factory.cc:146
+#: client/control/factory.cc:147
 msgid "Error starting inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:160
+#: client/control/factory.cc:161
 msgid "Stopping inotify"
 msgstr ""
 
@@ -189,23 +189,27 @@ msgstr ""
 msgid "Error stopping inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:199
+#: client/control/factory.cc:177
+msgid "Error closing inotify: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/factory.cc:216
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:220
+#: client/control/factory.cc:236
 msgid "notify watcher terminated"
 msgstr ""
 
-#: client/control/factory.cc:248
+#: client/control/factory.cc:264
 msgid "Error closing library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:265
+#: client/control/factory.cc:281
 msgid "Error finding control modules: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:306
+#: client/control/factory.cc:322
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
