@@ -108,20 +108,15 @@ control_factory::lib_iter_t control_factory::find_lib_entry(
 
 #ifdef HAVE_INOTIFY
 
-void control_factory::startup_inotify(ui::active *active, Comm **comm)
+void control_factory::setup_watches(ui::active *active, Comm **comm)
 {
-    if (this->listener_started)
-        return;
-
-    std::clog << translate("Starting inotify") << std::endl;
     this->watches[IN_MOVED_TO] = [&](const std::string& str)
         {
             this->new_device(str.c_str(), active, comm);
         };
     this->watches[IN_DELETE] = [&](const std::string& str)
         {
-            control_factory::device_map_t::iterator iter
-                = this->device_map.find(str);
+            auto iter = this->device_map.find(str);
             if (iter != this->device_map.end())
             {
                 iter->second->cleanup();
@@ -133,7 +128,15 @@ void control_factory::startup_inotify(ui::active *active, Comm **comm)
             }
         };
     this->watch_mask = IN_MOVED_TO | IN_DELETE;
+}
 
+void control_factory::startup_inotify(ui::active *active, Comm **comm)
+{
+    if (this->listener_started)
+        return;
+
+    std::clog << translate("Starting inotify") << std::endl;
+    this->setup_watches(active, comm);
     this->exit_flag = false;
     if ((this->notify_fd = inotify_init1(IN_NONBLOCK)) < 0
         || (this->notify_watch = inotify_add_watch(

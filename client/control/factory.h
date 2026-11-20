@@ -69,6 +69,7 @@ class control_factory
 
     int notify_fd, notify_watch;
 
+    void setup_watches(ui::active *, Comm **);
     void startup_inotify(ui::active *, Comm **);
     void shutdown_inotify(void);
     static void device_worker(control_factory *, ui::active *, Comm **);

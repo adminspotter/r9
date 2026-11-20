@@ -169,47 +169,47 @@ msgstr ""
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:116
-msgid "Starting inotify"
-msgstr ""
-
-#: client/control/factory.cc:131
+#: client/control/factory.cc:126
 msgid "Removed device {1,name}"
 msgstr ""
 
-#: client/control/factory.cc:147
+#: client/control/factory.cc:138
+msgid "Starting inotify"
+msgstr ""
+
+#: client/control/factory.cc:150
 msgid "Error starting inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:161
+#: client/control/factory.cc:164
 msgid "Stopping inotify"
 msgstr ""
 
-#: client/control/factory.cc:168
+#: client/control/factory.cc:171
 msgid "Error stopping inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:177
+#: client/control/factory.cc:180
 msgid "Error closing inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:216
+#: client/control/factory.cc:219
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:236
+#: client/control/factory.cc:239
 msgid "notify watcher terminated"
 msgstr ""
 
-#: client/control/factory.cc:264
+#: client/control/factory.cc:267
 msgid "Error closing library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/factory.cc:281
+#: client/control/factory.cc:284
 msgid "Error finding control modules: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/factory.cc:322
+#: client/control/factory.cc:325
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
