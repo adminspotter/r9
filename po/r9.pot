@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: r9 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/adminspotter/r9/issues\n"
-"POT-Creation-Date: 2026-11-24 08:00-0800\n"
+"POT-Creation-Date: 2026-11-24 08:01-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -213,32 +213,32 @@ msgstr ""
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:165
+#: client/control/joystick.cc:170
 msgid "Error opening joystick device {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:177
-msgid "Error fetching joystick axis count: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/joystick.cc:192
-msgid "Error fetching joystick button count: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/joystick.cc:210
+#: client/control/joystick.cc:188
 msgid "Error starting joystick worker thread: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:218 client/control/keyboard.cc:99
+#: client/control/joystick.cc:196 client/control/keyboard.cc:99
 #: client/control/spacemouse.cc:168
 msgid "Initialized {1,devicename}"
 msgstr ""
 
-#: client/control/joystick.cc:239
+#: client/control/joystick.cc:209
+msgid "Error fetching joystick axis count: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/joystick.cc:228
+msgid "Error fetching joystick button count: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/joystick.cc:255
 msgid "Error cancelling joystick worker: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:249
+#: client/control/joystick.cc:265
 msgid "Error joining joystick worker: {1,errmsg} ({2,errno})"
 msgstr ""
 

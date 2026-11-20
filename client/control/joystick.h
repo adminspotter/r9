@@ -69,6 +69,8 @@ class joystick : public control
 
   private:
     static void *joystick_worker(void *);
+    bool handle_axes(struct js_event *, glm::vec3&);
+    bool handle_buttons(struct js_event *, glm::vec3&);
 
     void init(const char *);
     void setup_axes(void);

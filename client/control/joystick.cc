@@ -45,16 +45,17 @@
 #include "joystick.h"
 #include "../l10n.h"
 
+static glm::vec3 rot_x(1.0f, 0.0f, 0.0f);
+static glm::vec3 rot_y(0.0f, 1.0f, 0.0f);
+static glm::vec3 rot_z(0.0f, 0.0f, 1.0f);
+
 void *joystick::joystick_worker(void *arg)
 {
     joystick *js = (joystick *)arg;
     struct js_event ev[64];
     int read_size;
-    bool flip, send_move = false;
-    glm::vec3 move(0.0f, 0.0f, 0.0f), rot(0.0, 0.0, 0.0);
-    glm::vec3 rot_x(1.0f, 0.0f, 0.0f), rot_y(0.0f, 1.0f, 0.0f);
-    glm::vec3 rot_z(0.0f, 0.0f, 1.0f);
-    float scale;
+    bool send_move = false;
+    glm::vec3 move(0.0f, 0.0f, 0.0f);
 
     for (;;)
     {
@@ -69,75 +70,9 @@ void *joystick::joystick_worker(void *arg)
             }
 
             if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_AXIS)
-            {
-                if (js->axes[ev[i].number].func == joystick::axis_func::NO_AXIS)
-                    continue;
-                if (ev[i].value <= js->deadzone && ev[i].value >= -js->deadzone)
-                    scale = 0.0;
-                else
-                    scale = (ev[i].value < 0
-                             ? ev[i].value + js->deadzone
-                             : ev[i].value - js->deadzone)
-                        / (32768.0f - js->deadzone);
-                flip = js->axes[ev[i].number].flip;
-                switch (js->axes[ev[i].number].func)
-                {
-                  case joystick::axis_func::HORIZONTAL:
-                    move.x = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::LATERAL:
-                    move.y = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::VERTICAL:
-                    move.z = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::PITCH:
-                    (*(js->comm))->send_rotate(flip ? -rot_x : rot_x, scale);
-                    break;
-                  case joystick::axis_func::ROLL:
-                    (*(js->comm))->send_rotate(flip ? -rot_y : rot_y, scale);
-                    break;
-                  case joystick::axis_func::YAW:
-                    (*(js->comm))->send_rotate(flip ? -rot_z : rot_z, scale);
-                    break;
-                }
-            }
+                send_move = js->handle_axes(&ev[i], move);
             else if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_BUTTON)
-            {
-                if (js->buttons[ev[i].number] == joystick::btn_func::NO_BTN)
-                    continue;
-                scale = ev[i].value;
-                switch (js->buttons[ev[i].number])
-                {
-                  case joystick::btn_func::MOVE_LEFT:
-                    move.x = -scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_RIGHT:
-                    move.x = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_FORWARD:
-                    move.y = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_BACK:
-                    move.y = -scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_UP:
-                    move.z = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_DOWN:
-                    move.z = -scale;  send_move = true;  break;
-                  case joystick::btn_func::PITCH_UP:
-                    (*(js->comm))->send_rotate(rot_x, scale);  break;
-                  case joystick::btn_func::PITCH_DOWN:
-                    (*(js->comm))->send_rotate(-rot_x, scale);  break;
-                  case joystick::btn_func::ROLL_LEFT:
-                    (*(js->comm))->send_rotate(-rot_y, scale);  break;
-                  case joystick::btn_func::ROLL_RIGHT:
-                    (*(js->comm))->send_rotate(rot_y, scale);  break;
-                  case joystick::btn_func::YAW_LEFT:
-                    (*(js->comm))->send_rotate(rot_z, scale);  break;
-                  case joystick::btn_func::YAW_RIGHT:
-                    (*(js->comm))->send_rotate(-rot_z, scale);  break;
-                }
-            }
+                send_move = js->handle_buttons(&ev[i], move);
         }
         if (send_move == true)
         {
@@ -146,6 +81,76 @@ void *joystick::joystick_worker(void *arg)
         }
     }
     return NULL;
+}
+
+bool joystick::handle_axes(struct js_event *ev, glm::vec3& move)
+{
+    bool send_move = false;
+    bool flip;
+    float scale;
+
+    if (this->axes[ev->number].func == joystick::axis_func::NO_AXIS)
+        return send_move;
+    if (ev->value <= this->deadzone && ev->value >= -this->deadzone)
+        scale = 0.0;
+    else
+        scale = (ev->value < 0
+                 ? ev->value + this->deadzone
+                 : ev->value - this->deadzone)
+            / (32768.0f - this->deadzone);
+    flip = this->axes[ev->number].flip;
+    switch (this->axes[ev->number].func)
+    {
+      case joystick::axis_func::HORIZONTAL:
+        move.x = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::LATERAL:
+        move.y = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::VERTICAL:
+        move.z = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::PITCH:
+        (*(this->comm))->send_rotate(flip ? -rot_x : rot_x, scale);  break;
+      case joystick::axis_func::ROLL:
+        (*(this->comm))->send_rotate(flip ? -rot_y : rot_y, scale);  break;
+      case joystick::axis_func::YAW:
+        (*(this->comm))->send_rotate(flip ? -rot_z : rot_z, scale);  break;
+    }
+    return send_move;
+}
+
+bool joystick::handle_buttons(struct js_event *ev, glm::vec3& move)
+{
+    bool send_move = false;
+
+    if (this->buttons[ev->number] == joystick::btn_func::NO_BTN)
+        return send_move;
+    switch (this->buttons[ev->number])
+    {
+      case joystick::btn_func::MOVE_LEFT:
+        move.x = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::MOVE_RIGHT:
+        move.x = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_FORWARD:
+        move.y = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_BACK:
+        move.y = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::MOVE_UP:
+        move.z = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_DOWN:
+        move.z = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::PITCH_UP:
+        (*(this->comm))->send_rotate(rot_x, ev->value);   break;
+      case joystick::btn_func::PITCH_DOWN:
+        (*(this->comm))->send_rotate(-rot_x, ev->value);  break;
+      case joystick::btn_func::ROLL_LEFT:
+        (*(this->comm))->send_rotate(-rot_y, ev->value);  break;
+      case joystick::btn_func::ROLL_RIGHT:
+        (*(this->comm))->send_rotate(rot_y, ev->value);   break;
+      case joystick::btn_func::YAW_LEFT:
+        (*(this->comm))->send_rotate(rot_z, ev->value);   break;
+      case joystick::btn_func::YAW_RIGHT:
+        (*(this->comm))->send_rotate(-rot_z, ev->value);  break;
+    }
+    return send_move;
 }
 
 void joystick::init(const char *device)
