@@ -60,15 +60,15 @@ void *joystick::joystick_worker(void *arg)
     for (;;)
     {
         read_size = read(js->fd, ev, sizeof(struct js_event) * 64);
+        if (*(js->comm) == NULL)
+        {
+            send_move = false;
+            continue;
+        }
+
         read_size /= sizeof(struct js_event);
         for (int i = 0; i < read_size; ++i)
         {
-            if (*(js->comm) == NULL)
-            {
-                send_move = false;
-                continue;
-            }
-
             if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_AXIS)
                 send_move = js->handle_axes(&ev[i], move);
             else if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_BUTTON)
