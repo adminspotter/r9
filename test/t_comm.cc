@@ -12,7 +12,7 @@ using namespace TAP;
 std::stringstream new_clog;
 
 ConfigData config;
-ObjectCache *obj = new ObjectCache("fake");
+ObjectCache *obj = new ObjectCache();
 struct object *self_obj;
 
 bool recvfrom_quiet = false, recvfrom_error = false;

@@ -170,13 +170,6 @@ then
 fi
 AM_CONDITIONAL([HAVE_LCOV], [test "x$lcov_cmd" != "x" && test "x$genhtml_cmd" != "x"])
 
-PTHREAD_LIBS_SAVE="$LIBS"
-LIBS=""
-AC_SEARCH_LIBS([pthread_create], [pthread],
-    [test "$ac_cv_search_pthread_create" = "none required" || PTHREAD_LIBS="$ac_cv_search_pthread_create"],
-    [AC_MSG_ERROR([can not build without pthreads.])])
-LIBS="$PTHREAD_LIBS_SAVE"
-
 # Client program
 if test "$with_client" = "yes"
 then
@@ -268,7 +261,7 @@ then
     CUDDLY_LDFLAGS_SAVE="$LDFLAGS"
     CUDDLY_LIBS_SAVE="$LIBS"
     LDFLAGS="$CUDDLY_INCLUDES $CUDDLY_LDFLAGS"
-    LIBS="-lcuddly_gl $PTHREAD_LIBS"
+    LIBS="-lcuddly_gl"
     AC_LINK_IFELSE(
         [AC_LANG_PROGRAM(
             [
@@ -596,7 +589,7 @@ AC_SUBST(LOCALE_LDLIBS)
 CFLAGS="$DEBUG_CXXFLAGS $PROFILE_CXXFLAGS $CFLAGS"
 CXXFLAGS="$DEBUG_CXXFLAGS $PROFILE_CXXFLAGS $CXXFLAGS"
 LDFLAGS="$DEBUG_LDFLAGS $PROFILE_LDFLAGS $LDFLAGS"
-LIBS="$LIBS $OPENSSL_LIBS $PTHREAD_LIBS $PROFILE_LDLIBS"
+LIBS="$LIBS $OPENSSL_LIBS $PROFILE_LDLIBS"
 
 # Checks for various endianness-related header files and functions.
 AC_CHECK_HEADERS([architecture/byte_order.h byteswap.h endian.h])
