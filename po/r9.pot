@@ -222,7 +222,7 @@ msgid "Error opening joystick device {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
 #: client/control/joystick.cc:213 client/control/keyboard.cc:99
-#: client/control/spacemouse.cc:168
+#: client/control/spacemouse.cc:186
 msgid "Initialized {1,devicename}"
 msgstr ""
 
@@ -234,20 +234,12 @@ msgstr ""
 msgid "Error fetching joystick button count: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/spacemouse.cc:142
+#: client/control/spacemouse.cc:99
+msgid "Error reading spacemouse: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/spacemouse.cc:174
 msgid "Error opening SpaceMouse device {1,name}: {2,errmsg} ({3,errno})"
-msgstr ""
-
-#: client/control/spacemouse.cc:158
-msgid "Error starting SpaceMouse worker thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/spacemouse.cc:189
-msgid "Error cancelling SpaceMouse worker: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/spacemouse.cc:199
-msgid "Error joining SpaceMouse worker: {1,errmsg} ({2,errno})"
 msgstr ""
 
 #: client/shader.cc:53

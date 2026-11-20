@@ -28,9 +28,9 @@
 #ifndef __INC_R9CLIENT_SPACEMOUSE_H__
 #define __INC_R9CLIENT_SPACEMOUSE_H__
 
-#include <pthread.h>
-
 #include <string>
+#include <thread>
+#include <mutex>
 
 #include "control.h"
 
@@ -38,15 +38,18 @@ class spacemouse : public control
 {
   private:
     int fd;
-    pthread_t worker;
 
   public:
     int deadzone;
 
   private:
+    std::thread worker;
+    bool exit_flag;
+    std::mutex exit_mutex;
+
     void switch_led(bool);
 
-    static void *spacemouse_worker(void *);
+    static void spacemouse_worker(spacemouse *);
 
     void init(const char *);
 

@@ -30,6 +30,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/select.h>
 #include <fcntl.h>
 #include <glob.h>
 #include <errno.h>
@@ -55,9 +56,12 @@ void spacemouse::switch_led(bool state)
     write(this->fd, &ev, sizeof(struct input_event));
 }
 
-void *spacemouse::spacemouse_worker(void *arg)
+void spacemouse::spacemouse_worker(spacemouse *sm)
 {
-    spacemouse *sm = (spacemouse *)arg;
+    fd_set sm_read_set;
+    int sm_read_max;
+    struct timeval sm_read_timeout;
+
     struct input_event ev[64];
     int read_size;
     bool send_move = false, send_rotate = false;
@@ -66,9 +70,38 @@ void *spacemouse::spacemouse_worker(void *arg)
     glm::vec3 rot_y(0.0f, 1.0f, 0.0f), rot_z(0.0f, 0.0f, 1.0f);
     float scale;
 
+    FD_ZERO(&sm_read_set);
+    FD_SET(sm->fd, &sm_read_set);
+    sm_read_max = sm->fd + 1;
+    sm_read_timeout = {0, 500000};
+
     for (;;)
     {
-        read_size = read(sm->fd, ev, sizeof(struct input_event) * 64);
+        {
+            std::unique_lock lock(sm->exit_mutex);
+            if (sm->exit_flag)
+                break;
+        }
+
+        if ((read_size = select(sm_read_max,
+                                &sm_read_set, NULL, NULL,
+                                &sm_read_timeout)) < 1
+            || (read_size = read(sm->fd,
+                                 ev,
+                                 sizeof(struct input_event) * 64)) < 1)
+        {
+            if (read_size < 0)
+            {
+                char err[128];
+
+                std::clog << format(
+                    translate(
+                        "Error reading spacemouse: {1,errmsg} ({2,errno})"
+                    )
+                ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
+            }
+            continue;
+        }
         if (*(sm->comm) == NULL)
         {
             send_move = send_rotate = false;
@@ -108,7 +141,7 @@ void *spacemouse::spacemouse_worker(void *arg)
                 switch (ev[i].code)
                 {
                   case REL_X:
-                    move.x = scale;  send_move = true;  break;
+                    move.x = scale;   send_move = true;  break;
                   case REL_Y:
                     move.y = -scale;  send_move = true;  break;
                   case REL_Z:
@@ -125,14 +158,13 @@ void *spacemouse::spacemouse_worker(void *arg)
             }
         }
     }
-    return NULL;
 }
 
 void spacemouse::init(const char *device)
 {
     int ret;
 
-    if ((this->fd = open(device, O_RDWR)) == -1)
+    if ((this->fd = open(device, O_RDWR | O_NONBLOCK)) == -1)
     {
         std::ostringstream s;
         char err[128];
@@ -145,23 +177,9 @@ void spacemouse::init(const char *device)
         ) % device % strerror_r(errno, err, sizeof(err)) % errno;
         throw std::runtime_error(s.str());
     }
-    if ((ret = pthread_create(&this->worker,
-                              NULL,
-                              spacemouse::spacemouse_worker,
-                              (void *)this)) != 0)
-    {
-        std::ostringstream s;
-        char err[128];
 
-        s << format(
-            translate(
-                "Error starting SpaceMouse worker thread: "
-                "{1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret;
-        close(this->fd);
-        throw std::runtime_error(s.str());
-    }
+    this->worker = std::thread(spacemouse::spacemouse_worker, this);
+
     this->switch_led(true);
     this->deadzone = 20;
     std::clog << format(
@@ -177,29 +195,12 @@ spacemouse::spacemouse(const std::string& device)
 
 spacemouse::~spacemouse()
 {
-    int retval;
-
+    {
+        std::unique_lock lock(this->exit_mutex);
+        this->exit_flag = true;
+    }
     this->switch_led(false);
-    if ((retval = pthread_cancel(this->worker)) != 0)
-    {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error cancelling SpaceMouse worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(retval, err, sizeof(err)) % retval << std::endl;
-    }
-    else if ((retval = pthread_join(this->worker, NULL)) != 0)
-    {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error joining SpaceMouse worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(retval, err, sizeof(err)) % retval << std::endl;
-    }
+    this->worker.join();
     close(this->fd);
 }
 
