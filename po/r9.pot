@@ -213,33 +213,25 @@ msgstr ""
 msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:170
+#: client/control/joystick.cc:89
+msgid "Error reading joystick: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/joystick.cc:201
 msgid "Error opening joystick device {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:188
-msgid "Error starting joystick worker thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/joystick.cc:196 client/control/keyboard.cc:99
+#: client/control/joystick.cc:213 client/control/keyboard.cc:99
 #: client/control/spacemouse.cc:168
 msgid "Initialized {1,devicename}"
 msgstr ""
 
-#: client/control/joystick.cc:209
+#: client/control/joystick.cc:226
 msgid "Error fetching joystick axis count: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:228
+#: client/control/joystick.cc:245
 msgid "Error fetching joystick button count: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/joystick.cc:255
-msgid "Error cancelling joystick worker: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/joystick.cc:265
-msgid "Error joining joystick worker: {1,errmsg} ({2,errno})"
 msgstr ""
 
 #: client/control/spacemouse.cc:142

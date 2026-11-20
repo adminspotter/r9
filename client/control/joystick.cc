@@ -30,6 +30,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/select.h>
 #include <fcntl.h>
 #include <glob.h>
 #include <errno.h>
@@ -49,17 +50,48 @@ static glm::vec3 rot_x(1.0f, 0.0f, 0.0f);
 static glm::vec3 rot_y(0.0f, 1.0f, 0.0f);
 static glm::vec3 rot_z(0.0f, 0.0f, 1.0f);
 
-void *joystick::joystick_worker(void *arg)
+void joystick::joystick_worker(joystick *js)
 {
-    joystick *js = (joystick *)arg;
+    fd_set js_read_set;
+    int js_read_max;
+    struct timeval js_read_timeout;
+
     struct js_event ev[64];
     int read_size;
     bool send_move = false;
     glm::vec3 move(0.0f, 0.0f, 0.0f);
 
+    FD_ZERO(&js_read_set);
+    FD_SET(js->fd, &js_read_set);
+    js_read_max = js->fd + 1;
+    js_read_timeout = {0, 500000};
+
     for (;;)
     {
-        read_size = read(js->fd, ev, sizeof(struct js_event) * 64);
+        if ((read_size = select(js_read_max,
+                                &js_read_set, NULL, NULL,
+                                &js_read_timeout)) < 1
+            || (read_size = read(js->fd,
+                                 ev,
+                                 sizeof(struct js_event) * 64)) < 1)
+        {
+            {
+                std::unique_lock lock(js->exit_lock);
+                if (js->exit_flag)
+                    break;
+            }
+            if (read_size < 0)
+            {
+                char err[128];
+
+                std::clog << format(
+                    translate(
+                        "Error reading joystick: {1,errmsg} ({2,errno})"
+                    )
+                ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
+            }
+            continue;
+        }
         if (*(js->comm) == NULL)
         {
             send_move = false;
@@ -80,7 +112,6 @@ void *joystick::joystick_worker(void *arg)
             send_move = false;
         }
     }
-    return NULL;
 }
 
 bool joystick::handle_axes(struct js_event *ev, glm::vec3& move)
@@ -160,7 +191,7 @@ void joystick::init(const char *device)
     this->axis_count = this->button_count = 0;
     this->axes = NULL;
     this->buttons = NULL;
-    if ((this->fd = open(device, O_RDONLY)) < 0)
+    if ((this->fd = open(device, O_RDONLY | O_NONBLOCK)) < 0)
     {
         std::ostringstream s;
         char err[128];
@@ -175,22 +206,8 @@ void joystick::init(const char *device)
     this->setup_axes();
     this->setup_buttons();
 
-    if ((ret = pthread_create(&this->worker,
-                              NULL,
-                              joystick::joystick_worker,
-                              (void *)this)) != 0)
-    {
-        std::ostringstream s;
-        char err[128];
+    this->worker = std::thread(joystick::joystick_worker, this);
 
-        s << format(
-            translate(
-                "Error starting joystick worker thread: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret;
-        close(this->fd);
-        throw std::runtime_error(s.str());
-    }
     this->deadzone = 20;
     std::clog << format(
         translate("Initialized {1,devicename}")
@@ -244,28 +261,11 @@ joystick::joystick(const std::string& device)
 
 joystick::~joystick()
 {
-    int ret;
-
-    if ((ret = pthread_cancel(this->worker)) != 0)
     {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error cancelling joystick worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret << std::endl;
+        std::unique_lock lock(this->exit_lock);
+        this->exit_flag = true;
     }
-    else if ((ret = pthread_join(this->worker, NULL)) != 0)
-    {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error joining joystick worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret << std::endl;
-    }
+    this->worker.join();
     close(this->fd);
 }
 

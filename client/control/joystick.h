@@ -28,9 +28,9 @@
 #ifndef __INC_R9CLIENT_JOYSTICK_H__
 #define __INC_R9CLIENT_JOYSTICK_H__
 
-#include <pthread.h>
-
 #include <string>
+#include <thread>
+#include <mutex>
 
 #include "control.h"
 
@@ -59,7 +59,6 @@ class joystick : public control
 
   private:
     int fd;
-    pthread_t worker;
     char axis_count, button_count;
     axis_rec *axes;
     btn_func *buttons;
@@ -68,7 +67,11 @@ class joystick : public control
     int deadzone;
 
   private:
-    static void *joystick_worker(void *);
+    std::thread worker;
+    bool exit_flag;
+    std::mutex exit_lock;
+
+    static void joystick_worker(joystick *);
     bool handle_axes(struct js_event *, glm::vec3&);
     bool handle_buttons(struct js_event *, glm::vec3&);
 
