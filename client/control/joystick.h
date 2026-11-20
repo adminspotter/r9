@@ -71,6 +71,8 @@ class joystick : public control
     static void *joystick_worker(void *);
 
     void init(const char *);
+    void setup_axes(void);
+    void setup_buttons(void);
 
   public:
     explicit joystick(const std::string&);

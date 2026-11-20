@@ -167,36 +167,9 @@ void joystick::init(const char *device)
         ) % device % strerror_r(errno, err, sizeof(err)) % errno;
         throw std::runtime_error(s.str());
     }
-    if (ioctl(this->fd, JSIOCGAXES, &this->axis_count) < 0)
-    {
-        std::ostringstream s;
-        char err[128];
+    this->setup_axes();
+    this->setup_buttons();
 
-        s << format(
-            translate(
-                "Error fetching joystick axis count: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(errno, err, sizeof(err)) % errno;
-        throw std::runtime_error(s.str());
-    }
-    this->axes = new joystick::axis_rec[this->axis_count];
-    for (auto i = 0; i < this->axis_count; ++i)
-        this->axes[i] = {joystick::axis_func::NO_AXIS, false};
-    if (ioctl(this->fd, JSIOCGBUTTONS, &this->button_count) < 0)
-    {
-        std::ostringstream s;
-        char err[128];
-
-        s << format(
-            translate(
-                "Error fetching joystick button count: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(errno, err, sizeof(err)) % errno;
-        throw std::runtime_error(s.str());
-    }
-    this->buttons = new joystick::btn_func[this->button_count];
-    for (auto i = 0; i < this->button_count; ++i)
-        this->buttons[i] = joystick::btn_func::NO_BTN;
     if ((ret = pthread_create(&this->worker,
                               NULL,
                               joystick::joystick_worker,
@@ -217,6 +190,44 @@ void joystick::init(const char *device)
     std::clog << format(
         translate("Initialized {1,devicename}")
     ) % device << std::endl;
+}
+
+void joystick::setup_axes(void)
+{
+    if (ioctl(this->fd, JSIOCGAXES, &this->axis_count) < 0)
+    {
+        std::ostringstream s;
+        char err[128];
+
+        s << format(
+            translate(
+                "Error fetching joystick axis count: {1,errmsg} ({2,errno})"
+            )
+        ) % strerror_r(errno, err, sizeof(err)) % errno;
+        throw std::runtime_error(s.str());
+    }
+    this->axes = new joystick::axis_rec[this->axis_count];
+    for (auto i = 0; i < this->axis_count; ++i)
+        this->axes[i] = {joystick::axis_func::NO_AXIS, false};
+}
+
+void joystick::setup_buttons(void)
+{
+    if (ioctl(this->fd, JSIOCGBUTTONS, &this->button_count) < 0)
+    {
+        std::ostringstream s;
+        char err[128];
+
+        s << format(
+            translate(
+                "Error fetching joystick button count: {1,errmsg} ({2,errno})"
+            )
+        ) % strerror_r(errno, err, sizeof(err)) % errno;
+        throw std::runtime_error(s.str());
+    }
+    this->buttons = new joystick::btn_func[this->button_count];
+    for (auto i = 0; i < this->button_count; ++i)
+        this->buttons[i] = joystick::btn_func::NO_BTN;
 }
 
 joystick::joystick(const std::string& device)
