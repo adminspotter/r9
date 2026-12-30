@@ -67,7 +67,7 @@ void init_client_core(void)
 {
     rand_seed = time(NULL);
 
-    obj = new ObjectCache("object");
+    obj = new ObjectCache();
 
     std::clog << "OpenGL version " << glGetString(GL_VERSION) << std::endl;
 

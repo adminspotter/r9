@@ -30,6 +30,7 @@
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <sys/select.h>
 #include <fcntl.h>
 #include <glob.h>
 #include <errno.h>
@@ -45,99 +46,65 @@
 #include "joystick.h"
 #include "../l10n.h"
 
-void *joystick::joystick_worker(void *arg)
+static glm::vec3 rot_x(1.0f, 0.0f, 0.0f);
+static glm::vec3 rot_y(0.0f, 1.0f, 0.0f);
+static glm::vec3 rot_z(0.0f, 0.0f, 1.0f);
+
+void joystick::joystick_worker(joystick *js)
 {
-    joystick *js = (joystick *)arg;
+    fd_set js_read_set;
+    int js_read_max;
+    struct timeval js_read_timeout;
+
     struct js_event ev[64];
     int read_size;
-    bool flip, send_move = false;
-    glm::vec3 move(0.0f, 0.0f, 0.0f), rot(0.0, 0.0, 0.0);
-    glm::vec3 rot_x(1.0f, 0.0f, 0.0f), rot_y(0.0f, 1.0f, 0.0f);
-    glm::vec3 rot_z(0.0f, 0.0f, 1.0f);
-    float scale;
+    bool send_move = false;
+    glm::vec3 move(0.0f, 0.0f, 0.0f);
+
+    FD_ZERO(&js_read_set);
+    FD_SET(js->fd, &js_read_set);
+    js_read_max = js->fd + 1;
+    js_read_timeout = {0, 500000};
 
     for (;;)
     {
-        read_size = read(js->fd, ev, sizeof(struct js_event) * 64);
+        if ((read_size = select(js_read_max,
+                                &js_read_set, NULL, NULL,
+                                &js_read_timeout)) < 1
+            || (read_size = read(js->fd,
+                                 ev,
+                                 sizeof(struct js_event) * 64)) < 1)
+        {
+            {
+                std::unique_lock lock(js->exit_lock);
+                if (js->exit_flag)
+                    break;
+            }
+            if (read_size < 0)
+            {
+                char err[128];
+
+                std::clog << format(
+                    translate(
+                        "Error reading joystick: {1,errmsg} ({2,errno})"
+                    )
+                ) % strerror_r(errno, err, sizeof(err)) % errno << std::endl;
+            }
+            continue;
+        }
+        if (*(js->comm) == NULL)
+        {
+            send_move = false;
+            continue;
+        }
+
         read_size /= sizeof(struct js_event);
         for (int i = 0; i < read_size; ++i)
         {
-            if (*(js->comm) == NULL)
-            {
-                send_move = false;
-                continue;
-            }
-
             if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_AXIS)
-            {
-                if (js->axes[ev[i].number].func == joystick::axis_func::NO_AXIS)
-                    continue;
-                if (ev[i].value <= js->deadzone && ev[i].value >= -js->deadzone)
-                    scale = 0.0;
-                else
-                    scale = (ev[i].value < 0
-                             ? ev[i].value + js->deadzone
-                             : ev[i].value - js->deadzone)
-                        / (32768.0f - js->deadzone);
-                flip = js->axes[ev[i].number].flip;
-                switch (js->axes[ev[i].number].func)
-                {
-                  case joystick::axis_func::HORIZONTAL:
-                    move.x = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::LATERAL:
-                    move.y = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::VERTICAL:
-                    move.z = (flip ? -scale : scale);
-                    send_move = true;
-                    break;
-                  case joystick::axis_func::PITCH:
-                    (*(js->comm))->send_rotate(flip ? -rot_x : rot_x, scale);
-                    break;
-                  case joystick::axis_func::ROLL:
-                    (*(js->comm))->send_rotate(flip ? -rot_y : rot_y, scale);
-                    break;
-                  case joystick::axis_func::YAW:
-                    (*(js->comm))->send_rotate(flip ? -rot_z : rot_z, scale);
-                    break;
-                }
-            }
+                send_move = js->handle_axes(&ev[i], move);
             else if ((ev[i].type & ~JS_EVENT_INIT) == JS_EVENT_BUTTON)
-            {
-                if (js->buttons[ev[i].number] == joystick::btn_func::NO_BTN)
-                    continue;
-                scale = ev[i].value;
-                switch (js->buttons[ev[i].number])
-                {
-                  case joystick::btn_func::MOVE_LEFT:
-                    move.x = -scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_RIGHT:
-                    move.x = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_FORWARD:
-                    move.y = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_BACK:
-                    move.y = -scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_UP:
-                    move.z = scale;  send_move = true;  break;
-                  case joystick::btn_func::MOVE_DOWN:
-                    move.z = -scale;  send_move = true;  break;
-                  case joystick::btn_func::PITCH_UP:
-                    (*(js->comm))->send_rotate(rot_x, scale);  break;
-                  case joystick::btn_func::PITCH_DOWN:
-                    (*(js->comm))->send_rotate(-rot_x, scale);  break;
-                  case joystick::btn_func::ROLL_LEFT:
-                    (*(js->comm))->send_rotate(-rot_y, scale);  break;
-                  case joystick::btn_func::ROLL_RIGHT:
-                    (*(js->comm))->send_rotate(rot_y, scale);  break;
-                  case joystick::btn_func::YAW_LEFT:
-                    (*(js->comm))->send_rotate(rot_z, scale);  break;
-                  case joystick::btn_func::YAW_RIGHT:
-                    (*(js->comm))->send_rotate(-rot_z, scale);  break;
-                }
-            }
+                send_move = js->handle_buttons(&ev[i], move);
         }
         if (send_move == true)
         {
@@ -145,7 +112,76 @@ void *joystick::joystick_worker(void *arg)
             send_move = false;
         }
     }
-    return NULL;
+}
+
+bool joystick::handle_axes(struct js_event *ev, glm::vec3& move)
+{
+    bool send_move = false;
+    bool flip;
+    float scale;
+
+    if (this->axes[ev->number].func == joystick::axis_func::NO_AXIS)
+        return send_move;
+    if (ev->value <= this->deadzone && ev->value >= -this->deadzone)
+        scale = 0.0;
+    else
+        scale = (ev->value < 0
+                 ? ev->value + this->deadzone
+                 : ev->value - this->deadzone)
+            / (32768.0f - this->deadzone);
+    flip = this->axes[ev->number].flip;
+    switch (this->axes[ev->number].func)
+    {
+      case joystick::axis_func::HORIZONTAL:
+        move.x = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::LATERAL:
+        move.y = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::VERTICAL:
+        move.z = (flip ? -scale : scale);  send_move = true;  break;
+      case joystick::axis_func::PITCH:
+        (*(this->comm))->send_rotate(flip ? -rot_x : rot_x, scale);  break;
+      case joystick::axis_func::ROLL:
+        (*(this->comm))->send_rotate(flip ? -rot_y : rot_y, scale);  break;
+      case joystick::axis_func::YAW:
+        (*(this->comm))->send_rotate(flip ? -rot_z : rot_z, scale);  break;
+    }
+    return send_move;
+}
+
+bool joystick::handle_buttons(struct js_event *ev, glm::vec3& move)
+{
+    bool send_move = false;
+
+    if (this->buttons[ev->number] == joystick::btn_func::NO_BTN)
+        return send_move;
+    switch (this->buttons[ev->number])
+    {
+      case joystick::btn_func::MOVE_LEFT:
+        move.x = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::MOVE_RIGHT:
+        move.x = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_FORWARD:
+        move.y = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_BACK:
+        move.y = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::MOVE_UP:
+        move.z = ev->value;   send_move = true;  break;
+      case joystick::btn_func::MOVE_DOWN:
+        move.z = -ev->value;  send_move = true;  break;
+      case joystick::btn_func::PITCH_UP:
+        (*(this->comm))->send_rotate(rot_x, ev->value);   break;
+      case joystick::btn_func::PITCH_DOWN:
+        (*(this->comm))->send_rotate(-rot_x, ev->value);  break;
+      case joystick::btn_func::ROLL_LEFT:
+        (*(this->comm))->send_rotate(-rot_y, ev->value);  break;
+      case joystick::btn_func::ROLL_RIGHT:
+        (*(this->comm))->send_rotate(rot_y, ev->value);   break;
+      case joystick::btn_func::YAW_LEFT:
+        (*(this->comm))->send_rotate(rot_z, ev->value);   break;
+      case joystick::btn_func::YAW_RIGHT:
+        (*(this->comm))->send_rotate(-rot_z, ev->value);  break;
+    }
+    return send_move;
 }
 
 void joystick::init(const char *device)
@@ -155,7 +191,7 @@ void joystick::init(const char *device)
     this->axis_count = this->button_count = 0;
     this->axes = NULL;
     this->buttons = NULL;
-    if ((this->fd = open(device, O_RDONLY)) < 0)
+    if ((this->fd = open(device, O_RDONLY | O_NONBLOCK)) < 0)
     {
         std::ostringstream s;
         char err[128];
@@ -167,6 +203,19 @@ void joystick::init(const char *device)
         ) % device % strerror_r(errno, err, sizeof(err)) % errno;
         throw std::runtime_error(s.str());
     }
+    this->setup_axes();
+    this->setup_buttons();
+
+    this->worker = std::thread(joystick::joystick_worker, this);
+
+    this->deadzone = 20;
+    std::clog << format(
+        translate("Initialized {1,devicename}")
+    ) % device << std::endl;
+}
+
+void joystick::setup_axes(void)
+{
     if (ioctl(this->fd, JSIOCGAXES, &this->axis_count) < 0)
     {
         std::ostringstream s;
@@ -182,6 +231,10 @@ void joystick::init(const char *device)
     this->axes = new joystick::axis_rec[this->axis_count];
     for (auto i = 0; i < this->axis_count; ++i)
         this->axes[i] = {joystick::axis_func::NO_AXIS, false};
+}
+
+void joystick::setup_buttons(void)
+{
     if (ioctl(this->fd, JSIOCGBUTTONS, &this->button_count) < 0)
     {
         std::ostringstream s;
@@ -197,26 +250,6 @@ void joystick::init(const char *device)
     this->buttons = new joystick::btn_func[this->button_count];
     for (auto i = 0; i < this->button_count; ++i)
         this->buttons[i] = joystick::btn_func::NO_BTN;
-    if ((ret = pthread_create(&this->worker,
-                              NULL,
-                              joystick::joystick_worker,
-                              (void *)this)) != 0)
-    {
-        std::ostringstream s;
-        char err[128];
-
-        s << format(
-            translate(
-                "Error starting joystick worker thread: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret;
-        close(this->fd);
-        throw std::runtime_error(s.str());
-    }
-    this->deadzone = 20;
-    std::clog << format(
-        translate("Initialized {1,devicename}")
-    ) % device << std::endl;
 }
 
 joystick::joystick(const std::string& device)
@@ -228,28 +261,11 @@ joystick::joystick(const std::string& device)
 
 joystick::~joystick()
 {
-    int ret;
-
-    if ((ret = pthread_cancel(this->worker)) != 0)
     {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error cancelling joystick worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret << std::endl;
+        std::unique_lock lock(this->exit_lock);
+        this->exit_flag = true;
     }
-    else if ((ret = pthread_join(this->worker, NULL)) != 0)
-    {
-        char err[128];
-
-        std::clog << format(
-            translate(
-                "Error joining joystick worker: {1,errmsg} ({2,errno})"
-            )
-        ) % strerror_r(ret, err, sizeof(err)) % ret << std::endl;
-    }
+    this->worker.join();
     close(this->fd);
 }
 
