@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: r9 0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/adminspotter/r9/issues\n"
-"POT-Creation-Date: 2026-11-21 23:26-0800\n"
+"POT-Creation-Date: 2026-11-24 08:00-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -132,105 +132,85 @@ msgstr ""
 msgid "Error creating config directory {1,name}: {2,errmsg} ({3,errno})"
 msgstr ""
 
-#: client/control/control.cc:53
+#: client/control/factory.cc:53
 msgctxt "Error message"
 msgid "Out of memory"
 msgstr ""
 
-#: client/control/control.cc:54
+#: client/control/factory.cc:54
 msgctxt "Error message"
 msgid "Read error"
 msgstr ""
 
-#: client/control/control.cc:55
+#: client/control/factory.cc:55
 msgctxt "Error message"
 msgid "No match found"
 msgstr ""
 
-#: client/control/control.cc:56
+#: client/control/factory.cc:56
 msgctxt "Error message"
 msgid "Function not implemented"
 msgstr ""
 
-#: client/control/control.cc:58
+#: client/control/factory.cc:58
 msgctxt "Error message"
 msgid "Unknown error"
 msgstr ""
 
-#: client/control/control.cc:78
+#: client/control/factory.cc:78
 msgid "Error opening library {1,name}: {2,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:88
+#: client/control/factory.cc:88
 msgid "Error finding can_use symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:98
+#: client/control/factory.cc:98
 msgid "Error finding create symbol: {1,errmsg}"
 msgstr ""
 
-#: client/control/control.cc:124
-msgid "Error starting device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:145
-msgid "Error cancelling device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:155
-msgid "Error joining device notify thread: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:187
+#: client/control/factory.cc:126
 msgid "Removed device {1,name}"
 msgstr ""
 
-#: client/control/control.cc:194
-msgid "notify watcher terminated"
-msgstr ""
-
-#: client/control/control.cc:219
-msgid "Error closing library {1,name}: {2,errmsg}"
-msgstr ""
-
-#: client/control/control.cc:236
-msgid "Error finding control modules: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:277
-msgid "Error finding devices: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:287
+#: client/control/factory.cc:138
 msgid "Starting inotify"
 msgstr ""
 
-#: client/control/control.cc:295
+#: client/control/factory.cc:150
+msgid "Error starting inotify: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/factory.cc:164
 msgid "Stopping inotify"
 msgstr ""
 
-#: client/control/control.cc:359
-msgid "Error creating notify watch descriptor: {1,errmsg} ({2,errno})"
+#: client/control/factory.cc:171
+msgid "Error stopping inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:378
-msgid "Error removing notify watch descriptor: {1,errmsg} ({2,errno})"
+#: client/control/factory.cc:180
+msgid "Error closing inotify: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:396
-msgid "Error creating notify file descriptor: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:412
-msgid "Error closing notify file descriptor: {1,errmsg} ({2,errno})"
-msgstr ""
-
-#: client/control/control.cc:437
+#: client/control/factory.cc:219
 msgid "Error reading notification: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/control.cc:445
-msgid "notify connection closed"
+#: client/control/factory.cc:239
+msgid "notify watcher terminated"
+msgstr ""
+
+#: client/control/factory.cc:267
+msgid "Error closing library {1,name}: {2,errmsg}"
+msgstr ""
+
+#: client/control/factory.cc:284
+msgid "Error finding control modules: {1,errmsg} ({2,errno})"
+msgstr ""
+
+#: client/control/factory.cc:325
+msgid "Error finding devices: {1,errmsg} ({2,errno})"
 msgstr ""
 
 #: client/control/joystick.cc:165
@@ -249,7 +229,7 @@ msgstr ""
 msgid "Error starting joystick worker thread: {1,errmsg} ({2,errno})"
 msgstr ""
 
-#: client/control/joystick.cc:218 client/control/keyboard.cc:100
+#: client/control/joystick.cc:218 client/control/keyboard.cc:99
 #: client/control/spacemouse.cc:168
 msgid "Initialized {1,devicename}"
 msgstr ""

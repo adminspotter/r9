@@ -43,7 +43,7 @@
 #include "log_display.h"
 #include "l10n.h"
 
-#include "control/control.h"
+#include "control/factory.h"
 
 #include <cuddly-gl/ui.h>
 #include <cuddly-gl/connect_glfw.h>
@@ -187,7 +187,7 @@ void cleanup_controllers(void)
 {
     if (control != NULL)
     {
-        control->stop(ctx, &primary_comm);
+        control->stop();
         delete control;
         control = NULL;
     }

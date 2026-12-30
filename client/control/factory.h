@@ -1,0 +1,93 @@
+/* factory.h                                               -*- C++ -*-
+ *   by Trinity Quirk <tquirk@ymb.net>
+ *
+ * Revision IX game client
+ * Copyright (C) 2026  Trinity Annabelle Quirk
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 2
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *
+ *
+ * This file contains the declaration of the control factory class for
+ * the R9 client.
+ *
+ * Things to do
+ *
+ */
+
+#ifndef __INC_R9CLIENT_FACTORY_H__
+#define __INC_R9CLIENT_FACTORY_H__
+
+#include <config.h>
+
+#include <vector>
+#include <string>
+#include <tuple>
+#include <map>
+#include <functional>
+
+#include "control.h"
+
+class control_factory
+{
+  private:
+    typedef bool (*can_use_func_t)(const char *);
+    typedef control *(*create_func_t)(const char *);
+    typedef std::tuple<void *, can_use_func_t, create_func_t> lib_funcs_t;
+    typedef std::map<std::string, lib_funcs_t> lib_map_t;
+    typedef std::map<std::string, control *> device_map_t;
+    typedef lib_map_t::iterator lib_iter_t;
+
+    lib_map_t lib_map;
+    device_map_t device_map;
+
+    lib_iter_t find_lib_entry(const std::string&);
+
+#ifdef HAVE_INOTIFY
+    typedef std::map<
+        uint32_t,
+        std::function<void(const std::string&)>
+    > watcher_map_t;
+
+    std::thread device_thread;
+    bool listener_started, exit_flag;
+
+    std::string watch_path;
+    uint32_t watch_mask;
+    watcher_map_t watches;
+
+    int notify_fd, notify_watch;
+
+    void setup_watches(ui::active *, Comm **);
+    void startup_inotify(ui::active *, Comm **);
+    void shutdown_inotify(void);
+    static void device_worker(control_factory *, ui::active *, Comm **);
+
+#endif /* HAVE_INOTIFY */
+
+  public:
+    control_factory();
+    ~control_factory();
+
+    std::vector<std::string> types(void);
+    const std::vector<std::string> devices(void);
+
+    void start(ui::active *, Comm **);
+    void stop(void);
+
+    void new_device(const char *, ui::active *, Comm **);
+    control *create(const std::string&, const char *);
+};
+
+#endif /* __INC_R9CLIENT_FACTORY_H__ */

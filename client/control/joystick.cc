@@ -272,19 +272,6 @@ void joystick::set_defaults(void)
     }
 }
 
-/* ARGSUSED */
-void joystick::setup(ui::active *comp, Comm **comm)
-{
-    this->comm = comm;
-}
-
-/* ARGSUSED */
-void joystick::cleanup(ui::active *comp, Comm **comm)
-{
-    if (this->comm == comm)
-        this->comm = NULL;
-}
-
 extern "C" bool can_use(const char *device)
 {
     return strstr(device, "joystick") != NULL

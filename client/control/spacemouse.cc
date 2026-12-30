@@ -203,19 +203,6 @@ spacemouse::~spacemouse()
     close(this->fd);
 }
 
-/* ARGSUSED */
-void spacemouse::setup(ui::active *comp, Comm **comm)
-{
-    this->comm = comm;
-}
-
-/* ARGSUSED */
-void spacemouse::cleanup(ui::active *comp, Comm **comm)
-{
-    if (this->comm == comm)
-        this->comm = NULL;
-}
-
 extern "C" bool can_use(const char *device)
 {
     return strstr(device, "SpaceMouse") != NULL;

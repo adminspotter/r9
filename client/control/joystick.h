@@ -59,7 +59,6 @@ class joystick : public control
 
   private:
     int fd;
-    Comm **comm;
     pthread_t worker;
     char axis_count, button_count;
     axis_rec *axes;
@@ -78,9 +77,6 @@ class joystick : public control
     virtual ~joystick();
 
     void set_defaults(void);
-
-    virtual void setup(ui::active *, Comm **) override;
-    virtual void cleanup(ui::active *, Comm **) override;
 };
 
 #endif /* __INC_R9CLIENT_JOYSTICK_H__ */
