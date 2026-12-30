@@ -262,8 +262,5 @@ log_display *setup_log_display(ui::context *ctx)
 void cleanup_log_display(log_display *ld)
 {
     if (ld != NULL)
-    {
         ld->close();
-        delete ld;
-    }
 }
