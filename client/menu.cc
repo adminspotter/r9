@@ -73,21 +73,8 @@ ui::pie_menu *setup_main_menu(ui::context *ctx)
 
 void cleanup_main_menu(ui::pie_menu *mm)
 {
-    std::cout << "menu" << std::endl;
-    if (mm != NULL)
-    {
-        std::cout << "closing menu" << std::endl;
-        mm->close();
-        std::cout << "deleting menu" << std::endl;
-        delete mm;
-        std::cout << "deleted" << std::endl;
-    }
     if (menu_font != NULL)
-    {
-        std::cout << "deleting font" << std::endl;
         delete menu_font;
-        std::cout << "deleted" << std::endl;
-    }
 }
 
 void login_callback(ui::active *a, ui::btn_call_data& bcd, void *client)
