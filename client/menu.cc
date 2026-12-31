@@ -25,9 +25,10 @@
  *
  */
 
-#include "menu.h"
+#include "client.h"
 #include "configdata.h"
 
+#include <cuddly-gl/pie_menu.h>
 #include <cuddly-gl/label.h>
 
 #include <cuddly-gl/connect_glfw.h>
@@ -37,17 +38,23 @@ void create_login_dialog(ui::context *);
 void login_callback(ui::active *, ui::btn_call_data&, void *);
 void exit_callback(ui::active *, ui::btn_call_data&, void *);
 
+static ui::pie_menu *main_menu = NULL;
 static ui::font *menu_font = NULL;
+
 static std::string menu_items[8] = {
     "Login", "Exit", "unused", "unused",
     "unused", "unused", "unused", "unused"
 };
 
-ui::pie_menu *setup_main_menu(ui::context *ctx)
+void setup_main_menu(ui::context *ctx)
 {
-    menu_font = new ui::font(config.font_name, 11, config.font_paths);
+    if (main_menu != NULL)
+        return;
 
-    ui::pie_menu *main_menu = new ui::pie_menu(
+    if (menu_font == NULL)
+        menu_font = new ui::font(config.font_name, 11, config.font_paths);
+
+    main_menu = new ui::pie_menu(
         ctx,
         ui::element::size, ui::size::width, 150,
         ui::element::size, ui::size::height, 100,
@@ -68,13 +75,20 @@ ui::pie_menu *setup_main_menu(ui::context *ctx)
         else if (i == 1)
             popup_label->add_callback(ui::callback::btn_up, exit_callback, ctx);
     }
-    return main_menu;
 }
 
-void cleanup_main_menu(ui::pie_menu *mm)
+void cleanup_main_menu(void)
 {
+    if (main_menu != NULL)
+    {
+        main_menu->close();
+        main_menu = NULL;
+    }
     if (menu_font != NULL)
+    {
         delete menu_font;
+        menu_font = NULL;
+    }
 }
 
 void login_callback(ui::active *a, ui::btn_call_data& bcd, void *client)

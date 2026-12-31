@@ -39,7 +39,6 @@
 #include "configdata.h"
 #include "comm.h"
 #include "client_core.h"
-#include "menu.h"
 #include "log_display.h"
 #include "l10n.h"
 
@@ -60,7 +59,6 @@ Comm *primary_comm = NULL;
 ConfigData config;
 GLFWwindow *w;
 ui::context *ctx;
-ui::pie_menu *main_menu;
 log_display *log_disp;
 control_factory *control = NULL;
 
@@ -116,7 +114,7 @@ int main(int argc, char **argv)
                           ui::element::state, ui::state::tab_sensitive, false);
     ui_connect_glfw(ctx, w);
 
-    main_menu = setup_main_menu(ctx);
+    setup_main_menu(ctx);
     log_disp = setup_log_display(ctx);
     init_client_core();
 
@@ -140,7 +138,7 @@ int main(int argc, char **argv)
     cleanup_client_core();
     config.write_config_file();
     cleanup_log_display(log_disp);
-    cleanup_main_menu(main_menu);
+    cleanup_main_menu();
     ui_disconnect_glfw(ctx, w);
     delete ctx;
     glfwTerminate();
