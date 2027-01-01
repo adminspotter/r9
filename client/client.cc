@@ -172,6 +172,16 @@ void setup_comm(struct addrinfo *ai, const char *user, const char *charname)
     c->send_login(user, charname);
 }
 
+void cleanup_comm(void)
+{
+    primary_comm = NULL;
+    while (!comm.empty())
+    {
+        delete comm.back();
+        comm.pop_back();
+    }
+}
+
 void setup_controllers(void)
 {
     if (control == NULL)
@@ -186,15 +196,5 @@ void cleanup_controllers(void)
         control->stop();
         delete control;
         control = NULL;
-    }
-}
-
-void cleanup_comm(void)
-{
-    primary_comm = NULL;
-    while (!comm.empty())
-    {
-        delete comm.back();
-        comm.pop_back();
     }
 }
