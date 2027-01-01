@@ -42,6 +42,9 @@ void cleanup_comm(void);
 
 void create_login_dialog(ui::context *);
 
+void setup_log_display(ui::context *);
+void cleanup_log_display(void);
+
 void setup_main_menu(ui::context *);
 void cleanup_main_menu(void);
 

@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: client/client.cc:87
+#: client/client.cc:85
 msgid "Failed to initialize GLFW"
 msgstr ""
 
