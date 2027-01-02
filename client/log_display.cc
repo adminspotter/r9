@@ -40,6 +40,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "client.h"
 #include "configdata.h"
 
 #include <cuddly-gl/ui_defs.h>
@@ -251,16 +252,24 @@ int log_display::overflow(int c)
     return c;
 }
 
-log_display *setup_log_display(ui::context *ctx)
+static log_display *ld = NULL;
+
+void setup_log_display(ui::context *ctx)
 {
-    return new log_display(
+    if (ld != NULL)
+        return;
+
+    ld = new log_display(
         ctx,
         ui::element::position, ui::position::all, glm::ivec2(10, -10)
     );
 }
 
-void cleanup_log_display(log_display *ld)
+void cleanup_log_display(void)
 {
     if (ld != NULL)
+    {
         ld->close();
+        ld = NULL;
+    }
 }

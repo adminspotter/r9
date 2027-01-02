@@ -15,7 +15,7 @@ r9client_SOURCES = client.cc client.h \
 	shader.cc shader.h \
 	configdata.cc configdata.h \
 	log_display.cc log_display.h \
-	menu.cc menu.h \
+	menu.cc \
 	comm_dialog.cc \
 	control/factory.cc control/factory.h \
 	object.h l10n.h cuddly-gl/connect_glfw.cc

@@ -39,8 +39,6 @@
 #include "configdata.h"
 #include "comm.h"
 #include "client_core.h"
-#include "menu.h"
-#include "log_display.h"
 #include "l10n.h"
 
 #include "control/factory.h"
@@ -60,8 +58,6 @@ Comm *primary_comm = NULL;
 ConfigData config;
 GLFWwindow *w;
 ui::context *ctx;
-ui::pie_menu *main_menu;
-log_display *log_disp;
 control_factory *control = NULL;
 
 int main(int argc, char **argv)
@@ -116,8 +112,8 @@ int main(int argc, char **argv)
                           ui::element::state, ui::state::tab_sensitive, false);
     ui_connect_glfw(ctx, w);
 
-    main_menu = setup_main_menu(ctx);
-    log_disp = setup_log_display(ctx);
+    setup_main_menu(ctx);
+    setup_log_display(ctx);
     init_client_core();
 
     setup_controllers();
@@ -139,8 +135,8 @@ int main(int argc, char **argv)
     cleanup_comm();
     cleanup_client_core();
     config.write_config_file();
-    cleanup_log_display(log_disp);
-    cleanup_main_menu(main_menu);
+    cleanup_log_display();
+    cleanup_main_menu();
     ui_disconnect_glfw(ctx, w);
     delete ctx;
     glfwTerminate();
@@ -176,6 +172,16 @@ void setup_comm(struct addrinfo *ai, const char *user, const char *charname)
     c->send_login(user, charname);
 }
 
+void cleanup_comm(void)
+{
+    primary_comm = NULL;
+    while (!comm.empty())
+    {
+        delete comm.back();
+        comm.pop_back();
+    }
+}
+
 void setup_controllers(void)
 {
     if (control == NULL)
@@ -190,15 +196,5 @@ void cleanup_controllers(void)
         control->stop();
         delete control;
         control = NULL;
-    }
-}
-
-void cleanup_comm(void)
-{
-    primary_comm = NULL;
-    while (!comm.empty())
-    {
-        delete comm.back();
-        comm.pop_back();
     }
 }

@@ -113,7 +113,4 @@ class log_display : public ui::row_column,
     int overflow(int) override;
 };
 
-log_display *setup_log_display(ui::context *);
-void cleanup_log_display(log_display *);
-
 #endif /* __INC_R9CLIENT_LOG_DISPLAY_H__ */
